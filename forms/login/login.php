@@ -45,6 +45,8 @@ else if ($metodo == "POST") {
         }
 
         if (buscarUsuarioPorEmail($email)) {
+            $busca = buscarUsuarioPorEmail($email);
+            historicoLog($busca["id"], $acao, 0);
             echo '{"status": "Erro", "mensagem": "Este e-mail já está cadastrado."}';
             exit;
         }
@@ -56,10 +58,14 @@ else if ($metodo == "POST") {
         ]);
 
         if ($resultado) {
+            $busca = buscarUsuarioPorEmail($email);
+            historicoLog($busca["id"], $acao, true);
             echo '{"status": "Sucesso", "mensagem": "Cadastro realizado com sucesso!"}';
         } else {
+            historicoLog(0, $acao, 0);
             echo '{"status": "Erro", "mensagem": "Erro ao cadastrar usuário."}';
         }
+        
     }
     else if ($acao == "login") {
         $email = trim($_POST["email"] ?? "");
@@ -72,14 +78,20 @@ else if ($metodo == "POST") {
 
         $usuario = buscarUsuarioPorEmail($email);
 
+
         if ($usuario && password_verify($senha, $usuario["senha"])) {
+            historicoLog($usuario["id"], $acao, true);
             $_SESSION["usuario_id"] = $usuario["id"];
             $_SESSION["usuario_nome"] = $usuario["nome"];
             $_SESSION["usuario_email"] = $usuario["email"];
-
             echo '{"status": "Sucesso", "mensagem": "Login realizado com sucesso!"}';
         } else {
-            http_response_code(401);
+            if($usuario["id"]){
+                historicoLog($usuario["id"], $acao, 0);
+            } else{
+                historicoLog(0, $acao, 0);
+            }
+            http_response_code(401);            
             echo '{"status": "Erro", "mensagem": "E-mail ou senha inválidos."}';
         }
     }
@@ -95,6 +107,15 @@ function buscarUsuarioPorEmail($email) {
     $query->bindValue(":email", $email);
     $query->execute();
     return $query->fetch(PDO::FETCH_ASSOC);
+}
+
+function historicoLog($id, $acao, $sucesso){
+    $dados = [
+        "id_usuario" => $id,
+        "acao" => $acao,
+        "sucesso" => $sucesso,
+    ];
+    insert("log_acesso", $dados);
 }
 
 ?>

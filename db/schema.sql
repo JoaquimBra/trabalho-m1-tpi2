@@ -15,6 +15,15 @@ CREATE TABLE usuario (
   UNIQUE KEY uq_usuario_email (email)
 );
 
+CREATE TABLE log_acesso(
+  id INT AUTO_INCREMENT NOT NULL,
+  id_usuario INT NOT NULL,
+  acao VARCHAR(100) NOT NULL,
+  sucesso BOOLEAN NOT NULL,
+  data_log TIMESTAMP DEFAULT CURRENT_TIMESTAMP(),
+  PRIMARY KEY (id)
+);
+
 CREATE TABLE cliente (
   id              INT AUTO_INCREMENT NOT NULL,
   nome            VARCHAR(100) NOT NULL,
